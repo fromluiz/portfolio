@@ -43,7 +43,7 @@ export const site = {
   work: {
     label: 'Projects',
     githubLabel: 'Check out my projects',
-    allHref: 'https://github.com/atluixx?tab=repositories',
+    allHref: 'https://github.com/fromluiz?tab=repositories',
     projects: [
       {
         name: 'WSIO',
