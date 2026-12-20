@@ -68,14 +68,14 @@ export const site = {
   },
   contact: {
     label: 'Work with me',
-    email: 'contact@luiz.ink',
+    email: 'luiz.ai@outlook.com',
     copyLabel: 'Copy email',
     copiedLabel: 'Copied',
   },
   social: {
     label: "Let's connect",
     links: [
-      { label: 'X (Twitter)', href: 'https://x.com/atluixx', icon: 'x' },
+      { label: 'X (Twitter)', href: 'https://x.com/fromluiz', icon: 'x' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/miranda-luiz', icon: 'linkedin' },
     ],
   },
