@@ -104,18 +104,31 @@ const colors = `--light-background:${c.light.background};--light-foreground:${c.
   }
   body {
     --gutter: clamp(18px, 4vw, 88px);
-    --rail: clamp(58px, 9.5dvh, 108px);
-    --footer-height: min(25dvh, 264px);
+    --rail: clamp(58px, 9.5svh, 108px);
+    --footer-height: min(25svh, 264px);
     --signal: #0077b7;
+    /* Neither unit follows a phone's address bar, so the page keeps its
+       height while the bar slides away. Skills fills the space it leaves. */
     --screen: 100vh;
-    --screen: 100dvh;
+    --screen: 100svh;
+    --tall: 100vh;
+    --tall: 100lvh;
     --board-height: var(--screen);
   }
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    body { --board-height: calc(2 * var(--screen)); }
-    /* Stop momentum at the board's last frame while the pens catch up.
-       The page can still scroll freely back through the signature. */
+    body { --board-height: calc(var(--screen) + var(--tall)); }
+    body:not([data-skills]):has(:global(.intro[data-active])) :global(footer) { pointer-events: none; }
+  }
+  /* Stop momentum at the board's last frame while the pens catch up.
+     The page can still scroll freely back through the signature. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (pointer: fine) {
     body[data-signing] { max-height: var(--board-height); overflow-y: clip; }
+  }
+  /* A swipe can't be stopped that way without going dead under the finger.
+     Only settle the handoff, so it never rests half faded. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+    html:has(:global(.intro[data-active])) { scroll-snap-type: y mandatory; }
+    body > :global(footer) { scroll-snap-align: end; }
   }
   html[data-theme="dark"] { color-scheme: dark; }
   html[data-theme="dark"] body { --signal: #58ceff; }
@@ -178,10 +191,10 @@ const colors = `--light-background:${c.light.background};--light-foreground:${c.
   #theme-toggle { display: grid; place-items: center; cursor: pointer; width: 44px; height: 44px; }
   #theme-toggle:is(:hover, :focus-visible), summary:is(:hover, :focus-visible) { color: var(--signal); }
   @media (max-width: 940px) and (min-height: 541px) {
-    body { --rail: clamp(48px, 7.3dvh, 84px); }
+    body { --rail: clamp(48px, 7.3svh, 84px); }
   }
   @media (max-width: 760px) {
-    body { --footer-height: min(16dvh, 166px); }
+    body { --footer-height: min(16svh, 166px); }
   }
   @media (max-width: 530px) {
     .preferences { gap: 0; margin-right: -9px; }
@@ -192,5 +205,5 @@ const colors = `--light-background:${c.light.background};--light-foreground:${c.
     body { --gutter: 12px; }
     .jump { margin-right: .65em; }
   }
-  @media (max-height: 540px) { body { --rail: 46px; --footer-height: 17dvh; } }
+  @media (max-height: 540px) { body { --rail: 46px; --footer-height: 17svh; } }
 </style>

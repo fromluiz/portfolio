@@ -68,7 +68,9 @@ html {
 body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.3px);

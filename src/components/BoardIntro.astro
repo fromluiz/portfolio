@@ -114,12 +114,23 @@ const copper = 'M0 0H780V606H0Z M30 6h70v72H30Z M202 5h537v36H202Z M306 562h441v
 </script>
 <style>
   .intro { min-height: var(--board-height); }
-  /* Keep the hardware behind the incoming chip for the duration of the
-     handoff. The overlap leaves the Skills anchor at its native position. */
+  /* Keep the hardware behind the incoming chip until the end of the page.
+     Skills spans the same stretch, see its own pinned layout. */
   @media (prefers-reduced-motion: no-preference) {
     .intro[data-active] {
-      min-height: calc(var(--board-height) + var(--screen));
-      margin-bottom: calc(-1 * var(--screen));
+      position: relative;
+      min-height: calc(var(--board-height) + var(--tall));
+      margin-bottom: calc(-1 * (var(--board-height) + var(--tall)));
+    }
+    /* Snap areas taller than the screen scroll freely until their end,
+       which here is the finished signature. */
+    .intro[data-active]::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      height: var(--board-height);
+      scroll-snap-align: end;
+      scroll-snap-stop: always;
     }
     :global(body[data-skills]) .stage { pointer-events: none; }
   }
@@ -429,7 +440,7 @@ const copper = 'M0 0H780V606H0Z M30 6h70v72H30Z M202 5h537v36H202Z M306 562h441v
     .surface {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr) auto;
-      row-gap: clamp(8px, 2dvh, 20px);
+      row-gap: clamp(8px, 2svh, 20px);
     }
     .frame { grid-area: 2 / 1; }
   }

@@ -76,7 +76,8 @@ export function initBoard(intro: HTMLElement) {
   let onReturn: (() => void) | undefined;
 
   // The scroll target can reach the end before the slower pen animation.
-  // Keep the native scroll range at the board until the ink is visible.
+  // Hold the handoff to Skills until the ink is visible. With a mouse, the
+  // styles also keep the native scroll range at the board.
   let travel = 0, screenHeight = 0;
   let releaseTimer: number | undefined;
   function setBoardHold(hold: boolean) {
@@ -84,11 +85,15 @@ export function initBoard(intro: HTMLElement) {
     releaseTimer = undefined;
     document.body.toggleAttribute('data-signing', hold);
   }
-  const releaseBoard = () => setBoardHold(false);
+  function releaseBoard() {
+    setBoardHold(false);
+    readScroll();
+  }
   function readScroll() {
     const y = window.scrollY;
-    timeline.scroll((y - travel) / screenHeight, screenHeight);
-    const readingSkills = y > travel + screenHeight / 2;
+    const held = document.body.hasAttribute('data-signing');
+    timeline.scroll(held ? 0 : (y - travel) / screenHeight);
+    const readingSkills = !held && y > travel + screenHeight / 2;
     if (readingSkills !== document.body.hasAttribute('data-skills')) {
       document.body.toggleAttribute('data-skills', readingSkills);
       for (const link of languages) link.hash = readingSkills ? 'skills' : '';
@@ -106,13 +111,15 @@ export function initBoard(intro: HTMLElement) {
     const now = performance.now();
     const delta = Math.min(64, now - lastTime);
     lastTime = now;
-    const step = delta / (destination < position ? 510 : 2200);
+    // A swipe onwards should not have to wait for the full signature.
+    const waiting = window.scrollY > travel + 1;
+    const step = delta / (destination < position ? 510 : waiting ? 1000 : 2200);
     // A direct Skills jump can finish the pen work once the board has faded.
     position = motion.matches || timeline.boardHidden || Math.abs(destination-position) <= step
       ? destination : position + Math.sign(destination-position)*step;
     const done = position >= nameComplete;
     if (done && destination >= nameComplete && document.body.hasAttribute('data-signing') && !releaseTimer) {
-      releaseTimer = window.setTimeout(releaseBoard, signatureHoldMs);
+      releaseTimer = window.setTimeout(releaseBoard, waiting ? signatureHoldMs/2 : signatureHoldMs);
     }
     if (position === lastProgress) return;
     lastProgress = position;
@@ -208,8 +215,9 @@ export function initBoard(intro: HTMLElement) {
     slotWidth = slot.clientWidth;
     screenHeight = stage.offsetHeight;
     const previousTravel = travel;
-    travel = skillsSection.offsetTop - screenHeight;
-    if (!travel) releaseBoard();
+    // The board's own stretch, then one tall screen for the handoff.
+    travel = motion.matches ? 0 : (intro.offsetHeight - screenHeight) / 2;
+    if (!travel) setBoardHold(false);
     else if (!previousTravel && window.scrollY <= travel && location.hash !== '#skills') setBoardHold(true);
     readScroll();
     lastProgress = -1;
@@ -268,6 +276,10 @@ export function initBoard(intro: HTMLElement) {
     }
   });
   window.addEventListener('scroll', readScroll, { passive: true });
+  // The layout changes above can make a reload lose the Skills anchor.
+  window.addEventListener('load', () => {
+    if (location.hash === '#skills' && !window.scrollY) skillsSection.scrollIntoView({ behavior: 'instant' });
+  }, { once: true });
   window.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || intro.hasAttribute('data-game')) return;
     if (event.target instanceof Element && event.target.closest('details')) return;

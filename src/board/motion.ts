@@ -111,7 +111,6 @@ function scrollMotion(surface: HTMLElement, footer: HTMLElement, reduced: MediaQ
   function render() {
     leave.time(playhead.time);
     enter.time(playhead.time);
-    if (target === 0 && !playhead.time) paper.style.translate = '';
   }
   const follow = gsap.quickTo(playhead, 'time', { duration: 1, ease: 'power1.out', onUpdate: render });
   return {
@@ -121,20 +120,15 @@ function scrollMotion(surface: HTMLElement, footer: HTMLElement, reduced: MediaQ
     zoom(amount: number) {
       panels.progress(reduced.matches ? 0 : amount);
     },
-    scroll(amount: number, height: number) {
+    scroll(amount: number) {
       if (reduced.matches) {
         follow.tween.pause();
         leave.progress(0);
         enter.progress(1);
-        paper.style.translate = '';
         target = -1;
         return;
       }
       const progress = gsap.utils.clamp(0, 1, amount);
-      // Only move the paper, keeping the anchor and document height intact.
-      // On a fast upward scroll, keep the chip in view until its exit finishes.
-      paper.style.translate = amount < 1 && (progress || playhead.time)
-        ? `0 ${(amount - 1) * height}px` : '';
       if (target === progress) return;
       const initial = target < 0;
       target = progress;
