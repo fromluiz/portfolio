@@ -5,7 +5,7 @@ export const site = {
     description: 'I build web apps and automations people actually use.',
     language: 'en',
     siteUrl: 'https://www.luiz.ink',
-    openGraphImage: '/og-image.png?v=3',
+    openGraphImage: '/og-image.png?v=4',
   },
   theme: {
     default: 'dark',

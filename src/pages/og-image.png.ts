@@ -128,14 +128,13 @@ function buildBoardOverlay(
     }
   }
 
-  // Board silkscreen branding inside the corner brackets (matching BoardIntro + BoardLettering).
+  // Board silkscreen lettering inside the corner brackets: stem L + "uiz" + "Miranda".
   const [first, ...rest] = name.split(' ');
   const restFirst = lineToPath(tektur, first.slice(1), 227.87, 300.2, 45.1, 1.55);
   const surname = lineToPath(tektur, rest.join(' '), 200.68, 325, 23.61, 0);
   const silkscreen = '#fffbe8';
   const boardMark = `<g transform="translate(199.7 265.7) scale(0.575)" fill="none" stroke="${silkscreen}" stroke-width="9">
     <path d="M8.5 4V55.5H45"/>
-    <path d="M40.5 31V23.5H23.5V40.5H55.5V8.5H12.8"/>
   </g>`;
 
   // Subtle chip stamp on the LPDDR4X memory package.
