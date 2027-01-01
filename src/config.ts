@@ -9,6 +9,7 @@ export const site = {
   },
   theme: {
     default: 'dark',
+    home: 'light',
     light: {
       background: '#faf9f7',
       foreground: '#1b1b1b',
@@ -38,45 +39,40 @@ export const site = {
     name: 'Luiz Miranda',
     tagline: 'i build web apps and automations people actually use',
     location: 'Fano, Italy',
-    availability: 'Available for part-time work',
   },
   work: {
     label: 'Projects',
-    githubLabel: 'Check out my projects',
-    allHref: 'https://github.com/fromluiz?tab=repositories',
     projects: [
       {
         name: 'WSIO',
+        icon: 'wsio.png',
         href: 'https://wsio.lol?ref=portfolio',
-        detail: 'One page for every link you share, with click stats on what people open.',
+        detail: 'Link‑in‑bio platform',
       },
       {
         name: 'Nine',
+        icon: 'nine.svg',
         href: 'https://ninezinho.site',
-        detail: 'Your WhatsApp group with its own economy, games and rules.',
+        detail: 'WhatsApp bot',
       },
       {
         name: 'Pier Dock',
+        icon: 'pier-dock.svg',
         href: 'https://pier-dock.vercel.app',
-        detail: 'Your dock, your way. Apps, windows and widgets on macOS, Windows and Linux. Open source.',
+        detail: 'Desktop dock',
+      },
+      {
+        name: 'Orpheus',
+        icon: 'orpheus.svg',
+        href: 'https://www.theorpheus.dev/',
+        detail: 'AI agent workspace',
       },
     ],
   },
   about: {
     label: 'About me',
-    text: "I'm Luiz, an aspiring developer building stuff in the web. My current stack includes Typescript & Go, I usually work with web applications or automations (WhatsApp & Telegram), but I also have some projects outside that with some AI help.",
-  },
-  contact: {
-    label: 'Work with me',
-    email: 'luiz.ai@outlook.com',
-    copyLabel: 'Copy email',
-    copiedLabel: 'Copied',
-  },
-  social: {
-    label: "Let's connect",
-    links: [
-      { label: 'X (Twitter)', href: 'https://x.com/fromluiz', icon: 'x' },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/miranda-luiz', icon: 'linkedin' },
-    ],
+    text: 'I build web apps and automations with TypeScript and Go.',
+    organizationHref: 'https://github.com/morfhq',
+    organization: 'I’m part of MorfHQ, an open‑source organization.',
   },
 } as const;

@@ -1,15 +1,9 @@
 ---
-import { locales, getLocale, type Locale } from '../../i18n';
-import cvEn from '../../cv/cv-en.html?raw';
-import cvIt from '../../cv/cv-it.html?raw';
-import cvPt from '../../cv/cv-pt.html?raw';
+import { locales, getLocale } from '../../i18n';
+import Resume from '../../cv/Resume.astro';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
 }
-
-const lang: Locale = getLocale(Astro.params.lang);
-const htmlByLocale: Record<Locale, string> = { en: cvEn, it: cvIt, pt: cvPt };
-const html = htmlByLocale[lang];
 ---
-<Fragment set:html={html} />
+<Resume lang={getLocale(Astro.params.lang)} />

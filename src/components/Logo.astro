@@ -1,0 +1,25 @@
+---
+import Mark from './Mark.astro';
+
+interface Props { href: string; loop?: boolean }
+const { href, loop = true } = Astro.props;
+---
+
+<a href={href} class:list={['logo grid size-11 place-items-center text-ink', { loop }]} aria-label="Luiz">
+  <Mark />
+</a>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .logo:is(.loop, :hover, :focus-visible) :global([data-spiral]) {
+      stroke-dasharray: 1;
+      animation: unfold 1.2s ease-in-out;
+    }
+    .logo.loop :global([data-spiral]) { animation-duration: 4s; animation-iteration-count: infinite; }
+  }
+
+  @keyframes unfold {
+    0%, 75%, 100% { stroke-dashoffset: 0; }
+    21%, 45% { stroke-dashoffset: -1; }
+  }
+</style>

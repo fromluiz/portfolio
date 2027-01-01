@@ -1,0 +1,122 @@
+---
+interface Props { label: string; pulse: string }
+const { label, pulse } = Astro.props;
+
+// Each # occupies exactly one lens. Keep both symbols centred on column seven.
+function pixels(rows: string[]) {
+  return rows.map((row, y) => Array.from(row, (pixel, x) =>
+    pixel === '#' ? `M${x + 2} ${y}h1v1h-1Z` : '').join('')).join('');
+}
+const moon = pixels([
+  '...###...',
+  '..###....',
+  '.###.....',
+  '.##......',
+  '.##......',
+  '.###...#.',
+  '..#####..',
+  '...###...',
+]);
+const sun = pixels([
+  '....#....',
+  '.#.....#.',
+  '...###...',
+  '#..###..#',
+  '#..###..#',
+  '...###...',
+  '.#.....#.',
+  '....#....',
+]);
+---
+<!-- Each unit is one LED. The two paths are the L and spiral snapped to the 13 × 8 grid. -->
+<svg class="matrix" viewBox="0 0 13 8" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <pattern id="blue-led" patternUnits="userSpaceOnUse" width="1" height="1">
+      <g transform="translate(.5 .5) rotate(-45)">
+        <rect x="-.4" y="-.22" width=".8" height=".44" rx=".06" fill="#56ccff" />
+        <rect x="-.18" y="-.15" width=".36" height=".3" rx=".03" fill="#c6f5ff" />
+      </g>
+    </pattern>
+    <pattern id="gold-led" patternUnits="userSpaceOnUse" width="1" height="1">
+      <g transform="translate(.5 .5) rotate(-45)">
+        <rect x="-.42" y="-.24" width=".84" height=".48" rx=".06" fill="#ffac27" />
+        <rect x="-.2" y="-.17" width=".4" height=".34" rx=".03" fill="#fff3b7" />
+      </g>
+    </pattern>
+    <mask id="matrix-sight" maskUnits="userSpaceOnUse" x="-2" y="-2" width="17" height="12">
+      <rect x="-2" y="-2" width="17" height="12" fill="white" />
+      <!-- Map board units to the 13 × 8 grid, including fractional lens pitch. -->
+      <path data-blockers transform={`scale(${1/24} ${1/23.5}) translate(-355 -372.25)`} fill="black" />
+    </mask>
+  </defs>
+  <g mask="url(#matrix-sight)">
+    <g class="lights">
+      <g class="startup" fill="url(#blue-led)">
+        {Array.from({ length: 13 }, (_, col) => <rect x={col} width="1" height="8" opacity="0" />)}
+      </g>
+      <g class="idle" fill="none" stroke="url(#blue-led)" stroke-width="1">
+        <path class="stem" stroke-dasharray="14" d="M2.5 0V7.5H9" />
+        <path class="spiral" stroke-dasharray="27" d="M3 .5H10.5V5.5H4.5V2.5H8.5V4" />
+      </g>
+      <g class="theme-glyph" opacity="0">
+        <path class="night" d={moon} fill="url(#blue-led)" />
+        <path class="day" d={sun} fill="url(#gold-led)" />
+      </g>
+      <g class="snake" fill="url(#blue-led)">
+        <path data-body></path>
+        <rect data-head width="1" height="1" />
+        <rect data-food fill="url(#gold-led)" width="1" height="1" />
+      </g>
+    </g>
+  </g>
+</svg>
+<button type="button" class="led-pad" data-circuit="matrix" aria-label={label} aria-description={pulse} disabled></button>
+
+<style>
+  .matrix, .led-pad {
+    /* Match the lens tops in model.ts. */
+    position: absolute;
+    left: calc(390 / 840 * 100%);
+    top: calc(399.25 / 660 * 100%);
+    width: calc(312 / 840 * 100%);
+    height: calc(188 / 660 * 100%);
+    transform: translateZ(calc(7.6px - var(--matrix-travel, 0px)));
+  }
+  :global([data-fallback]) :is(.matrix, .led-pad) {
+    /* The flat poster already includes the lens perspective. Project once
+       around its centre, keeping the lights in the poster plane on tilt. */
+    transform-origin: calc(420px - 390px) calc(330px - 399.25px);
+    transform: scale(calc(2500 / (2500 - 7.6)));
+  }
+  .matrix { overflow: visible; opacity: var(--face-light, 1); }
+  .lights { filter: drop-shadow(0 0 .125px #39baff) drop-shadow(0 0 .29px #37baff); }
+  :global(html[data-theme="dark"]) .matrix:not([data-playing]) .lights {
+    filter: drop-shadow(0 0 .125px #3cdcff) drop-shadow(0 0 .33px #007bff) drop-shadow(0 0 .71px #007aff88);
+  }
+  :global(html[data-theme="dark"]) .matrix[data-playing] [data-body] {
+    filter: drop-shadow(0 0 .15px #29d9ff) drop-shadow(0 0 .4px #007aff);
+  }
+  .matrix[data-playing] .lights { filter: none; }
+  [data-body] { filter: drop-shadow(0 0 .14px #39baff) drop-shadow(0 0 .3px #37baff); }
+  [data-head] { filter: brightness(1.7) drop-shadow(0 0 .28px #b4faff); }
+  [data-food] { filter: drop-shadow(0 0 .14px #ff8d00) drop-shadow(0 0 .3px #ffb82d); }
+  .led-pad {
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .led-pad:disabled { visibility: hidden; }
+  .matrix:not([data-playing]) + .led-pad:focus-visible { background: #56ccff33; }
+  .matrix:not([data-playing]) .snake, .matrix[data-playing] :is(.idle, .theme-glyph, .startup),
+  :global(html[data-theme="dark"]) .day, :global(html[data-theme="light"]) .night { display: none; }
+  .matrix[data-playing] + .led-pad { touch-action: none; cursor: crosshair; }
+  @media (prefers-reduced-motion: no-preference) {
+    .matrix:not([data-playing]) .spiral {
+      animation: trace 4.8s steps(27) infinite;
+    }
+  }
+  @keyframes trace {
+    0%, 28%, 86%, 100% { stroke-dashoffset: 0; }
+    52%, 62% { stroke-dashoffset: 27; }
+  }
+</style>

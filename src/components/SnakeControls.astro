@@ -1,0 +1,76 @@
+---
+import { RotateCcw, X } from '@lucide/astro';
+import type { Copy } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props { copy: Copy['ui']['snake'] }
+const { copy } = Astro.props;
+---
+<div class="game" hidden data-game-controls aria-label="Snake" role="group">
+  <span class="score" role="status" aria-atomic="true">
+    <strong class="display-font" data-status data-over={copy.over} data-won={copy.won}>Snake</strong>
+    <span data-score>00</span>
+  </span>
+  <div class="directions" aria-describedby="snake-help">
+    <span class="sr-only" id="snake-help">{copy.instructions}</span>
+    {['Left','Up','Down','Right'].map((direction, i) => (
+      <button type="button" data-key={`Arrow${direction}`} aria-label={copy.directions[i]}>
+        <Icon name="arrowRight" size={17} />
+      </button>
+    ))}
+  </div>
+  <button type="button" class="again display-font" data-again aria-label={copy.again}>
+    <RotateCcw size={16} aria-hidden="true" /><span>{copy.again}</span>
+  </button>
+  <button type="button" class="exit" data-exit aria-label={copy.exit}>
+    <X size={18} aria-hidden="true" />
+  </button>
+</div>
+
+<style>
+  .game:not([hidden]) {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    font-size: 14px;
+  }
+  .score, .directions:not([hidden]), button:not([hidden]) { display: flex; align-items: center; }
+  .score { gap: 10px; }
+  strong { font-weight: 500; }
+  [data-score] { font-size: 13px; font-variant-numeric: tabular-nums; }
+  button {
+    background: transparent;
+    justify-content: center;
+    position: relative;
+    height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 100px;
+  }
+  button:active::before, button:focus-visible::before { background: var(--border); }
+  @media (hover: hover) { button:hover::before { background: var(--border); } }
+  button :global(svg), .again span { position: relative; }
+  [data-key="ArrowLeft"] :global(svg) { transform: rotate(180deg); }
+  [data-key="ArrowUp"] :global(svg) { transform: rotate(-90deg); }
+  [data-key="ArrowDown"] :global(svg) { transform: rotate(90deg); }
+  .directions[hidden] + .again { gap: 6px; padding-inline: 16px; }
+  .directions:not([hidden]) + .again, .exit { grid-area: 1 / 3; justify-self: end; }
+  .directions:not([hidden]) + .again { margin-right: 44px; }
+  .directions:not([hidden]) + .again span { display: none; }
+  @media (max-width: 520px) {
+    .game:not([hidden]) { grid-template-columns: auto 1fr auto; justify-items: center; font-size: 12px; }
+    .score { align-items: flex-start; flex-direction: column; gap: 0; }
+    button { min-width: clamp(36px, 11vw, 44px); }
+    button::before { inset: 6px calc(50% - 16px); }
+    .directions[hidden] + .again::before { inset: 6px 2px; }
+    .directions:not([hidden]) + .again { margin-right: clamp(36px, 11vw, 44px); }
+  }
+</style>

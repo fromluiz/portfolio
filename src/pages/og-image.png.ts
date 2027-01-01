@@ -36,7 +36,7 @@ function lineToPath(
     const glyph = font.charToGlyph(ch);
     if (prev) pen += font.getKerningValue(prev, glyph) * scale;
     if (ch !== ' ') d += glyph.getPath(pen, baselineY, size).toPathData(2);
-    pen += glyph.advanceWidth * scale + tracking;
+    pen += (glyph.advanceWidth ?? 0) * scale + tracking;
     prev = glyph;
   }
   return { d, width: pen - x - tracking };

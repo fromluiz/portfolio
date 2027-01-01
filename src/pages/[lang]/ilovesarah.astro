@@ -1,4 +1,5 @@
 ---
+import Logo from '../../components/Logo.astro';
 import { site } from '../../config';
 import { copyByLocale, getLocale, locales, localePath, type Locale } from '../../i18n';
 import '../../styles/global.css';
@@ -57,7 +58,6 @@ const colors = `--light-background:${c.light.background};--light-foreground:${c.
         z-index: 20;
         margin: 0;
         padding: 9px 14px;
-        border: 1px solid var(--border);
         border-radius: 1rem;
         background: color-mix(in srgb, var(--background) 86%, transparent);
         color: var(--muted);
@@ -65,7 +65,6 @@ const colors = `--light-background:${c.light.background};--light-foreground:${c.
         letter-spacing: .02em;
         white-space: nowrap;
       }
-      a:focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
       @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
     <script is:inline type="module" src="https://www.ascii-magic.com/ascii/ascii.js"></script>
@@ -76,12 +75,12 @@ const colors = `--light-background:${c.light.background};--light-foreground:${c.
   <body class="min-h-svh font-mono text-[15px] leading-[1.55]">
     <ascii-art id="sunset" piece="ocean-sunset" look="dots" dot-size="72" density="161" still size="12" aria-hidden="true"></ascii-art>
     <header class="fixed inset-x-0 top-4 z-20 px-4">
-      <nav class="mx-auto flex h-[52px] w-full max-w-[1080px] items-center gap-1 rounded-standard border border-line bg-page/85 px-2 shadow-lg backdrop-blur" aria-label="Primary">
-        <a href={localePath(lang)} class="display-font px-3 text-[15px] tracking-[-.4px] text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">luiz<span class="text-soft">.</span></a>
+      <nav class="mx-auto flex h-[52px] w-full max-w-[1080px] items-center gap-1 rounded-standard bg-page/85 px-2 shadow-lg backdrop-blur" aria-label="Primary">
+        <Logo href={localePath(lang)} />
         <div class="ml-auto flex items-center gap-1">
           <nav class="flex items-center gap-1" aria-label={copy.ui.languageLabel}>
             {locales.map((other) => (
-              <a href={localePath(other, 'ilovesarah')} lang={other} aria-current={other === lang ? 'page' : undefined} class={`rounded-standard px-2 py-1 text-[11px] uppercase text-muted transition-colors hover:bg-line hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${other === lang ? 'text-ink' : ''}`}>{other}</a>
+              <a href={localePath(other, 'ilovesarah')} lang={other} aria-current={other === lang ? 'page' : undefined} class={`rounded-standard px-2 py-1 text-[11px] uppercase text-muted transition-colors hover:bg-line hover:text-ink ${other === lang ? 'text-ink' : ''}`}>{other}</a>
             ))}
           </nav>
         </div>

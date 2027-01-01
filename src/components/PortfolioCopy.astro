@@ -1,0 +1,103 @@
+---
+import type { Copy } from '../i18n';
+import ProjectCards from './ProjectCards.astro';
+
+interface Props { copy: Copy }
+const { about, profile, work } = Astro.props.copy;
+const [before, after] = about.organization.split('MorfHQ');
+const external = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<section class="display-font enter" id="about" aria-label={about.label} tabindex="-1">
+  <h1>
+    <span class="portrait"><img src={profile.image} alt="" width="44" height="44" /></span>
+    <span class="print-type">{profile.name}</span>
+  </h1>
+  <p>{about.text}</p>
+  <p>{before}<a class="morf" href={about.organizationHref} {...external}><img src="/morfhq.svg" width="18" height="20" alt="" />MorfHQ</a>{after}</p>
+</section>
+<ProjectCards work={work} />
+<style>
+  section {
+    align-self: center;
+    font-size: clamp(15px, 1.3vw, 21px);
+    line-height: 1.45;
+    letter-spacing: -.015em;
+    min-width: 0;
+  }
+  #about { grid-area: 2 / 1; }
+  h1 {
+    display: flex;
+    align-items: center;
+    font-size: clamp(20px, 1.95vw, 32px);
+    font-weight: 500;
+    letter-spacing: -.04em;
+    gap: .45em;
+    min-height: 1.52em;
+    line-height: 1.18;
+    transition: color .2s;
+  }
+  [data-lit] h1 { color: var(--signal); }
+  .portrait {
+    position: relative;
+    width: 1.52em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    --ink: #08081388;
+  }
+  .portrait img { width: 100%; filter: brightness(1.35); }
+  .portrait::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--halftone);
+    background-size: 2.5px 2.5px;
+    mix-blend-mode: overlay;
+  }
+  p { color: var(--muted); text-wrap: balance; max-width: 34ch; }
+  h1 + p { margin-top: 1em; }
+  p + p { margin-top: .6em; }
+  .morf {
+    color: var(--foreground);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .19em;
+    transition: text-decoration-color .18s;
+  }
+  .morf img {
+    display: inline-block;
+    height: 1em;
+    width: auto;
+    margin-right: .25em;
+    vertical-align: -.1em;
+  }
+  :global(html[data-theme="dark"]) .morf img { filter: invert(1); }
+  .morf:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+  @media (max-width: 940px) and (min-height: 541px), (max-width: 479px) {
+    section {
+      width: min(100%, 550px);
+      margin: 0 auto;
+      font-size: clamp(14px, 2.15dvh, 18px);
+      text-align: center;
+    }
+    #about { grid-area: 1 / 1; padding-top: clamp(6px, 1.5dvh, 22px); }
+    h1 { justify-content: center; font-size: clamp(19px, 3dvh, 26px); }
+    h1 + p { margin-top: .4em; }
+    p { max-width: none; line-height: 1.35; }
+    p + p { margin-top: .25em; }
+  }
+  @media (max-height: 540px) and (min-width: 480px) {
+    section { font-size: clamp(12px, 1.6vw, 15px); line-height: 1.3; }
+    h1 { font-size: clamp(15px, 2.3vw, 20px); }
+    h1 + p, p + p { margin-top: .45em; }
+  }
+  @media (max-height: 540px) and (max-width: 479px) {
+    #about { padding-block: 0; }
+    section { font-size: 13px; }
+    .portrait { display: none; }
+    h1 + p { margin-top: .25em; }
+  }
+</style>

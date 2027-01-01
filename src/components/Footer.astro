@@ -1,0 +1,138 @@
+---
+import { ArrowUp } from '@lucide/astro';
+import type { Copy } from '../i18n';
+import Mark from './Mark.astro';
+
+interface Props { copy: Copy }
+const { copy } = Astro.props;
+const firstName = copy.profile.name.split(' ')[0];
+
+// A four-pixel-wide Bayer screen repeats across both the mark and the type.
+// Lower rows keep fewer pixels, so the ink breaks up towards the baseline.
+const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+const rows = 52;
+let pixels = '';
+for (let y = 0; y < rows; y++) {
+  for (const [x, threshold] of bayer[y % 4].entries()) {
+    if (threshold < 15 - 14 * y / rows) pixels += `M${x} ${y}h1v1h-1Z`;
+  }
+}
+const screen = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 ${rows}" preserveAspectRatio="none" shape-rendering="crispEdges"><path d="${pixels}"/></svg>`;
+---
+<footer class="display-font">
+  <div class="signature">
+    <p>© {new Date().getFullYear()}<span>{copy.ui.madeIn} {copy.profile.location}</span></p>
+    <a href="#top" aria-label={`${firstName} · ${copy.ui.back}`}>
+      <span class="print" aria-hidden="true" style={{ '--dither': `url("data:image/svg+xml,${encodeURIComponent(screen)}")` }}>
+        <span class="ink"><Mark /><span class="word">{firstName}</span></span>
+        <span class="flare">
+          <span class="ink"><Mark /><span class="word">{firstName}</span></span>
+        </span>
+      </span>
+      <span class="up"><ArrowUp size={18} stroke-width={1.8} aria-hidden="true" /></span>
+    </a>
+  </div>
+</footer>
+
+<style>
+  footer {
+    position: relative;
+    overflow: clip;
+    display: grid;
+    place-items: end center;
+    min-height: var(--footer-height);
+    padding: 0 var(--gutter) max(6px, env(safe-area-inset-bottom));
+    background: var(--background);
+    color: var(--muted);
+  }
+  .signature {
+    font-size: min(calc(var(--footer-height) * .7), calc((100vw - 2 * var(--gutter) - 44px) / 3.25));
+  }
+  p {
+    display: flex;
+    align-items: center;
+    gap: .75em;
+    font-size: clamp(12px, 1.55dvh, 14px);
+    line-height: 1.25;
+    margin-bottom: calc(var(--footer-height) * .15);
+  }
+  p span { border-left: 1px solid var(--border); padding-left: .75em; line-height: 1; }
+  a {
+    display: flex;
+    align-items: end;
+    gap: .32em;
+    color: color-mix(in srgb, var(--muted) 86%, var(--foreground));
+  }
+  .print { position: relative; }
+  .ink {
+    display: flex;
+    align-items: center;
+    gap: .25em;
+    height: .72em;
+    font-family: 'Tektur', sans-serif;
+    font-weight: 500;
+    line-height: .72;
+    mask-image: var(--dither);
+    mask-size: var(--pitch, 8px) 100%;
+    mask-repeat: repeat-x;
+    overflow: hidden;
+  }
+  /* The second pass lays down brighter, denser ink only under the pointer. */
+  .flare {
+    --x: 0;
+    --y: 0;
+    --radius: clamp(64px, .87em, 142px);
+    position: absolute;
+    inset: calc(-1 * var(--radius));
+    padding: var(--radius);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    color: var(--signal);
+    mask-image: radial-gradient(circle var(--radius) at calc(50% + var(--x)*1px) calc(50% + var(--y)*1px),
+      black 12%, #000b 44%, transparent);
+  }
+  .flare::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(currentColor 1px, transparent 1.4px) center / 8px 8px;
+    opacity: .35;
+  }
+  .flare .ink {
+    mask-image: var(--dither), linear-gradient(#000c, #000c);
+  }
+  .ink :global(svg) {
+    width: .82em;
+    height: .82em;
+    margin-inline: -.05em;
+  }
+  .word {
+    letter-spacing: -.025em;
+    text-box: trim-both cap alphabetic;
+    -webkit-text-stroke: .016em;
+  }
+  .up {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: .12em;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .up :global(svg) { transition: transform .25s; }
+  a:focus-visible, .up:hover { color: var(--foreground); }
+  .up:hover :global(svg), a:focus-visible .up :global(svg) { transform: translateY(-3px); }
+  @media (max-width: 760px), (max-height: 620px) {
+    .print { --pitch: 5px; }
+    .up { margin-bottom: .06em; }
+  }
+  @media (max-height: 540px) and (min-width: 480px) {
+    .signature { display: flex; align-items: center; gap: .6em; }
+    p, .up { margin-bottom: 0; }
+    a { align-items: center; }
+    .print { --pitch: 4px; }
+    footer { align-items: center; padding-bottom: 0; }
+  }
+</style>

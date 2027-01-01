@@ -1,0 +1,53 @@
+---
+interface Props { name: string }
+const { name } = Astro.props;
+const [first, ...rest] = name.split(' ');
+
+// Pen paths follow the middle of Tektur Medium's strokes in its 1000-unit em.
+// The font supplies the edges, including the cut corners and both dots on the i's.
+const glyphs: Record<string, { advance: number; path: string }> = {
+  u: { advance: 620, path: 'M114 -590V-51H506V-590' },
+  i: { advance: 228, path: 'M114 -744V30' },
+  z: { advance: 530, path: 'M4 -510H466L60 -50H532' },
+  M: { advance: 780, path: 'M113 30V-730L390 -252L667 -730V30' },
+  r: { advance: 470, path: 'M114 30V-508H480' },
+  a: { advance: 600, path: 'M36 -510H512V-49H104V-278L486 -293' },
+  n: { advance: 620, path: 'M114 30V-509H506V30' },
+  d: { advance: 620, path: 'M532 -730V-50H108V-510H506' },
+};
+
+const lines = [
+  { text: first.slice(1), x: 227.87, y: 300.2, size: 45.1, tracking: 1.55, width: 160 },
+  { text: rest.join(' '), x: 200.68, y: 325, size: 23.61, tracking: 0, width: 180 },
+];
+---
+
+<mask id="name-strokes" maskUnits="userSpaceOnUse" x="184" y="241" width="128" height="112">
+  {lines.map(({ text, x, y, size, tracking, width }) => {
+    const strokes = Array.from(text, letter => glyphs[letter]);
+    let offset = 0;
+    return (
+      <g data-line transform={`translate(${x} ${y}) scale(${size / 1000})`} fill="none" stroke="white" stroke-width={width}>
+        {strokes.every(Boolean) ? strokes.map(glyph => {
+          const origin = offset;
+          offset += glyph.advance + tracking * 1000 / size;
+          return <path data-pen pathLength="1" transform={`translate(${origin} 0)`} d={glyph.path} />;
+        }) : (
+          // Sweep the line if profile.name changes to include an untraced letter.
+          <path data-pen pathLength="1" d={`M0 -320h${(312 - x) * 1000 / size}`} stroke-width="920" />
+        )}
+      </g>
+    );
+  })}
+</mask>
+<g class="lettering" font-weight="500" mask="url(#name-strokes)">
+  {lines.map(({ text, x, y, size, tracking }) => (
+    <text x={x} y={y} font-size={size} letter-spacing={tracking}>{text}</text>
+  ))}
+</g>
+
+<style>
+  .lettering { font-family: 'Tektur', 'Space Grotesk', sans-serif; font-synthesis: none; }
+  /* Let the font render at full sharpness once all strokes are complete. */
+  .lettering[data-written] { mask: none; }
+</style>

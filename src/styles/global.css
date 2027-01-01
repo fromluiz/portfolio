@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 @font-face {
+  font-family: 'Tektur';
+  src: url('/fonts/tektur-latin-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Space Grotesk';
   src: url('/fonts/space-grotesk-latin-400.woff2') format('woff2');
   font-weight: 400;
@@ -47,17 +55,6 @@
   --radius-standard: 1rem;
 }
 
-/*
- * Design standard
- * One radius: `rounded-standard` on everything that has a radius (nav,
- * buttons, pills, icon buttons, panel, fallback chip). Change the token,
- * change the whole site at once. No other radius may appear in markup.
- * Ghost icon buttons carry `hover:bg-line` so the shape is visible.
- * Color: page / ink / muted / soft / line for everything. `accent` is
- * reserved for the primary action outline (email CTA) and nothing else.
- * No accent on hover, headings, or decoration.
- */
-
 html {
   scroll-behavior: smooth;
   --background: var(--light-background);
@@ -82,6 +79,19 @@ body::before {
 body { min-width: 320px; background: var(--background); color: var(--foreground); font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; -webkit-font-smoothing: antialiased; }
 ::selection { background: #b8d9d3; color: #111; }
 
+:focus { outline: 0; }
+:where(a, button, summary) { -webkit-tap-highlight-color: transparent; }
+:where(a, summary, button:not([data-circuit])):focus-visible {
+  background-color: var(--border);
+  color: var(--foreground);
+}
+:where(a, summary):focus-visible {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+/* Keep the centered footer and game controls clickable in development. */
+html:has(.intro[data-game], body[data-skills]) astro-dev-toolbar { display: none; }
+
 html[data-theme='dark'] {
   --background: var(--dark-background);
   --foreground: var(--dark-foreground);
@@ -96,6 +106,48 @@ html[data-theme='dark'] .moon-icon { display: block; }
 .sun-icon { display: block; }
 .moon-icon { display: none; }
 
+/* Keep the same print screen on the marks, artwork and display type.
+   The small reading text stays solid at every pixel density. */
+:where(.portrait, .card) {
+  --halftone: radial-gradient(circle, var(--ink) .97px, transparent 1.28px) center / 3px 3px;
+}
+.print-type, .masthead svg, .tools svg, [data-category] svg, .morf img {
+  mask-image: linear-gradient(173deg, black 5%, transparent 87%),
+    radial-gradient(circle, #0006 .72px, black 1.06px);
+  mask-size: 100% 100%, 3px 3px;
+}
+.paper {
+  --pitch: 24px;
+  background-image: radial-gradient(circle, var(--dot) .85px, transparent .95px);
+  background-size: var(--pitch) var(--pitch);
+  background-position: center;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, currentColor 1.15px, transparent 1.55px) center / 5px 5px;
+  mask-image: radial-gradient(ellipse 32% 30% at left top, black, transparent),
+    radial-gradient(ellipse 32% 30% at right bottom, black, transparent);
+  opacity: .105;
+}
+@media (max-width: 700px) { .paper { --pitch: 18px; } }
+.cross {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  color: var(--muted);
+  background:
+    linear-gradient(currentColor 0 0) 50% / 100% 1px no-repeat,
+    linear-gradient(currentColor 0 0) 50% / 1px 100% no-repeat;
+}
+.tl, .tr { top: -6px; }
+.bl, .br { bottom: -6px; }
+.tl, .bl { left: -6px; }
+.tr, .br { right: -6px; }
+
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(var(--enter-distance)); }
   to { opacity: 1; transform: translateY(0); }
@@ -105,5 +157,5 @@ html[data-theme='dark'] .moon-icon { display: block; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .enter { animation: none; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  *, *::before, *::after { transition: none !important; }
 }

@@ -1,0 +1,138 @@
+---
+import { site } from '../config';
+import { getCopy, locales, localePath, type Locale } from '../i18n';
+import { skills } from '../skills';
+import { contact, experience, resume, schools } from './content';
+
+interface Props { lang: Locale; printHint?: boolean }
+const { lang, printHint } = Astro.props;
+const { text, month } = resume(lang);
+const { profile } = getCopy(lang);
+const { email } = contact;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{profile.name} — CV</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(localePath(lang, 'cv'), site.meta.siteUrl)} />
+  </head>
+  <body>
+    <nav>
+      <button onclick="window.print()">{text.print}</button>
+      {locales.map(other => (
+        <a href={localePath(other, 'cv')} lang={other} aria-current={lang === other ? 'page' : undefined}>
+          {other.toUpperCase()}
+        </a>
+      ))}
+    </nav>
+    {printHint && <aside>{text.hint}</aside>}
+    <main>
+      <header>
+        <h1>{profile.name}</h1>
+        <p class="role">{text.title}</p>
+        <p>{text.availability}</p>
+        <address>
+          <a href={'mailto:' + email}>{email}</a>
+          <a href={'tel:' + contact.phone.replaceAll(' ', '')}>{contact.phone}</a>
+          <span>{profile.location}</span>
+          <a href={site.meta.siteUrl}>luiz.ink</a>
+          <a href={contact.github}>github.com/fromluiz</a>
+          <a href={contact.linkedin}>linkedin.com/in/miranda-luiz</a>
+        </address>
+      </header>
+      <section>
+        <div class="row"><h2>{text.work}</h2><small>{text.asOf}</small></div>
+        {experience.map(job => (
+          <article>
+            <div class="row">
+              <h3><a href={job.url}>{job.name}</a> <span>· {text[job.role]}</span></h3>
+              <small>{month(job.start)} – {'end' in job ? month(job.end) : text.present}</small>
+            </div>
+            {text[job.id].map(line => <p>{line}</p>)}
+          </article>
+        ))}
+      </section>
+      <section>
+        <h2>{text.utilities}</h2>
+        <dl>
+          {(['gftp', 'whyslow'] as const).map(tool => (
+            <><dt><a href={contact.github + '/' + tool}>{tool}</a></dt><dd>{text[tool]}</dd></>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2>{text.skills}</h2>
+        <dl>
+          {Object.entries(skills).map(([key, value]) => (
+            <><dt>{text[key as keyof typeof skills]}</dt><dd>{value.join(', ')}</dd></>
+          ))}
+          <dt>{text.languages}</dt><dd>{text.spoken}</dd>
+        </dl>
+      </section>
+      <section>
+        <h2>{text.education}</h2>
+        {schools.map(school => (
+          <article>
+            <div class="row">
+              <h3>{text[school.id]}</h3>
+              <small>{school.expected && text.expected} {month(school.end)}</small>
+            </div>
+            <p>{school.name}</p>
+          </article>
+        ))}
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  @font-face { font-family: Archivo; src: url('/cv/fonts/archivo-latin-400.woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Archivo; src: url('/cv/fonts/archivo-latin-600.woff2'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: Archivo; src: url('/cv/fonts/archivo-latin-800.woff2'); font-weight: 800; font-display: swap; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #eeede9; color: #242422; font: 15px/1.42 Archivo, Arial, sans-serif; padding: 28px 16px 52px; }
+  main, nav, aside { max-width: 800px; margin: auto; }
+  nav, aside { margin-bottom: 16px; }
+  nav { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+  nav [aria-current] { font-weight: 800; }
+  button { margin-right: auto; border: 0; color: white; font: inherit; background: #242422; padding: 9px 16px; cursor: pointer; border-radius: 6px; }
+  a { color: inherit; text-underline-offset: .17em; }
+  :focus { outline: 0; }
+  a:hover, a:focus-visible { text-decoration-thickness: 2px; }
+  a:focus-visible { background: #e3e3da; }
+  button:focus-visible { background: #55554f; text-decoration: underline; }
+  main { background: white; padding: clamp(24px, 5vw, 56px); }
+  h1 { font-size: 2.7em; line-height: 1.1; font-weight: 800; letter-spacing: -.05em; }
+  .role { font-size: 1.28em; font-weight: 600; margin: .33em 0 .1em; }
+  address { display: grid; grid-template-columns: repeat(3, max-content); gap: .3em 1.4em; font-size: .94em; margin-top: 1em; font-style: normal; }
+  section { border-top: 1px solid; margin-top: 1.4em; padding-top: .7em; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .1em .6em; }
+  h2 { font-size: .91em; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
+  article { break-inside: avoid; margin-top: .87em; }
+  h3 { font-weight: 600; font-size: 1.09em; line-height: 1.26; }
+  h3 span { font-weight: 400; }
+  article p { margin-top: .18em; }
+  small { font-size: .91em; color: #535350; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: .14em 1.5em; margin-top: .65em; }
+  dt { font-weight: 600; }
+  @media screen and (max-width: 760px) { address { display: flex; flex-wrap: wrap; } }
+  @media screen and (max-width: 580px) {
+    body { padding: 16px 0 0; }
+    nav, aside { margin-inline: 20px; }
+    dl { display: block; }
+    dt { margin-top: .5em; }
+    .row { flex-direction: column; }
+  }
+  @page { size: A4; margin: 14mm 15mm; }
+  @media print {
+    body, main { padding: 0; background: white; max-width: none; }
+    body { font-size: 10.8pt; line-height: 1.4; }
+    nav, aside { display: none; }
+    a { text-decoration: none; }
+    h2 { letter-spacing: normal; }
+    section { margin-top: 1.35em; }
+  }
+</style>

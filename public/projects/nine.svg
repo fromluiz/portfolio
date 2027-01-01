@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>nine</title>
+  <!-- Dark tile keeps the paper mark legible on light browser chrome;
+       same tile (#0b1410) as the site's phone mockup screen. -->
+  <rect width="512" height="512" rx="116" fill="#0b1410"/>
+  <g fill="#f3f6f3">
+    <path d="M 76.00,357.54 L 159.08,356.51 L 202.15,242.67 L 160.10,176.00 L 160.10,173.95 L 166.26,169.85 L 173.44,173.95 L 281.13,349.33 L 286.26,354.46 L 290.36,356.51 L 364.21,356.51 L 371.38,352.41 L 374.46,344.21 L 263.69,167.79 L 257.54,160.62 L 248.31,156.51 L 164.21,156.51 L 153.95,161.64 L 148.82,168.82 Z"/>
+    <path d="M 436.00,154.46 L 362.15,154.46 L 333.44,239.59 L 330.36,253.95 L 378.56,330.87 L 411.38,234.46 Z"/>
+  </g>
+</svg>

@@ -1,25 +1,26 @@
 ---
 import {
+  ArrowDown,
   ArrowRight,
+  ChevronDown,
+  Globe,
   Check,
-  CircleHelp,
-  Copy,
-  Mail,
   Moon,
   Sun,
 } from '@lucide/astro';
 
-interface Props { name: string; size?: number; strokeWidth?: number; class?: string }
+interface Props { name: keyof typeof icons; size?: number; strokeWidth?: number; class?: string }
 const { name, size = 20, strokeWidth = 1.9, class: className } = Astro.props;
 
 const icons = {
+  arrowDown: ArrowDown,
   arrowRight: ArrowRight,
+  chevronDown: ChevronDown,
+  globe: Globe,
   check: Check,
-  copy: Copy,
-  mail: Mail,
   moon: Moon,
   sun: Sun,
 } as const;
-const Component = icons[name as keyof typeof icons] ?? CircleHelp;
+const Component = icons[name];
 ---
 <Component size={size} stroke-width={strokeWidth} class={className} aria-hidden="true" focusable="false" />
