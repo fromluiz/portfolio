@@ -98,17 +98,20 @@ const ledGrid = [
   '..#######....',
 ];
 
-function buildBoardLedOverlay(boardWidth: number, boardHeight: number): Buffer {
-  const scaleX = boardWidth / 840;
-  const scaleY = boardHeight / 660;
+function buildBoardOverlay(
+  boardWidth: number,
+  boardHeight: number,
+  tektur: opentype.Font,
+  name: string,
+): Buffer {
   const persp = 2500 / (2500 - 7.6);
-  const cx = 420 * scaleX;
-  const cy = 330 * scaleY;
+  const cx = 420;
+  const cy = 330;
 
-  const matrixX = 390 * scaleX;
-  const matrixY = 399.25 * scaleY;
-  const cellW = (312 / 13) * scaleX;
-  const cellH = (188 / 8) * scaleY;
+  const matrixX = 390;
+  const matrixY = 399.25;
+  const cellW = 312 / 13;
+  const cellH = 188 / 8;
 
   let leds = '';
   let blooms = '';
@@ -125,12 +128,34 @@ function buildBoardLedOverlay(boardWidth: number, boardHeight: number): Buffer {
     }
   }
 
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${boardWidth}" height="${boardHeight}" viewBox="0 0 ${boardWidth} ${boardHeight}">
+  // Board silkscreen branding inside the corner brackets (matching BoardIntro + BoardLettering).
+  const [first, ...rest] = name.split(' ');
+  const restFirst = lineToPath(tektur, first.slice(1), 227.87, 300.2, 45.1, 1.55);
+  const surname = lineToPath(tektur, rest.join(' '), 200.68, 325, 23.61, 0);
+  const silkscreen = '#fffbe8';
+  const boardMark = `<g transform="translate(199.7 265.7) scale(0.575)" fill="none" stroke="${silkscreen}" stroke-width="9">
+    <path d="M8.5 4V55.5H45"/>
+    <path d="M40.5 31V23.5H23.5V40.5H55.5V8.5H12.8"/>
+  </g>`;
+
+  // Subtle chip stamp on the LPDDR4X memory package.
+  const memoryStamp = `<g transform="translate(364.6 115.5) scale(0.613)" fill="none" stroke="#dad9d0" stroke-width="9" opacity="0.72">
+    <path d="M8.5 4V55.5H45"/>
+    <path d="M40.5 31V23.5H23.5V40.5H55.5V8.5H12.8"/>
+  </g>`;
+
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${boardWidth}" height="${boardHeight}" viewBox="0 0 840 660">
     <defs>
       <filter id="led-bloom" x="-40%" y="-40%" width="180%" height="180%">
-        <feGaussianBlur stdDeviation="8" />
+        <feGaussianBlur stdDeviation="5.7" />
       </filter>
     </defs>
+    <g transform="translate(35 27)">
+      ${boardMark}
+      ${renderPath(restFirst, silkscreen)}
+      ${renderPath(surname, silkscreen)}
+    </g>
+    ${memoryStamp}
     <g transform="translate(${cx} ${cy}) scale(${persp}) translate(${-cx} ${-cy})">
       <g filter="url(#led-bloom)">${blooms}</g>
       ${leds}
@@ -141,6 +166,7 @@ function buildBoardLedOverlay(boardWidth: number, boardHeight: number): Buffer {
 export const GET: APIRoute = async () => {
   const grotesk = loadFont('SpaceGrotesk-500.ttf');
   const mono = loadFont('JetBrainsMono-400.ttf');
+  const tektur = loadFont('Tektur-500.ttf');
   const colors = site.theme.dark;
   const signal = '#56ccff';
   const host = new URL(site.meta.siteUrl).hostname.replace(/^www\./, '');
@@ -151,9 +177,9 @@ export const GET: APIRoute = async () => {
   const bw = boardMeta.width ?? 1176;
   const bh = boardMeta.height ?? 924;
 
-  const ledOverlay = buildBoardLedOverlay(bw, bh);
+  const boardOverlay = buildBoardOverlay(bw, bh, tektur, site.profile.name);
   const compositedBoard = await sharp(rawBoard)
-    .composite([{ input: ledOverlay, top: 0, left: 0 }])
+    .composite([{ input: boardOverlay, top: 0, left: 0 }])
     .png()
     .toBuffer();
   const litBoard = await sharp(compositedBoard)
